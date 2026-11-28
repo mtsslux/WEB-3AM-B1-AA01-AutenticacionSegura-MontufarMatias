@@ -1,0 +1,71 @@
+@model AutoTechSeguridad.ViewModels.Cuenta.RegistroViewModel
+@{
+    ViewData["Title"] = "Registro de Cuenta";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-5">
+        <div class="auth-card p-4 p-md-5">
+            <div class="mb-4">
+                <span class="eyebrow-badge mb-2">NUEVA CUENTA · ROL CLIENTE</span>
+                <h1 class="h3 fw-bold text-white mb-1">Crear cuenta</h1>
+                <p class="text-slate-400 small mb-0">
+                    Todo usuario registrado públicamente recibe el rol <strong>Cliente</strong>.
+                </p>
+            </div>
+
+            <form asp-controller="Cuenta" asp-action="Registro" method="post" novalidate>
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" role="alert" tabindex="-1" class="auth-error-summary"></div>
+
+                <div class="mb-3">
+                    <label asp-for="NombreCompleto" class="form-label auth-form-label"></label>
+                    <input asp-for="NombreCompleto" class="form-control auth-input" autocomplete="name" placeholder="Ej. Ana María Gómez" />
+                    <span asp-validation-for="NombreCompleto" class="field-validation-error"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label auth-form-label"></label>
+                    <input asp-for="Email" class="form-control auth-input" type="email" autocomplete="email" placeholder="nombre@correo.com" />
+                    <span asp-validation-for="Email" class="field-validation-error"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label auth-form-label"></label>
+                    <div class="input-group">
+                        <input asp-for="Password" id="regPassword" class="form-control auth-input" type="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres" />
+                        <button type="button" class="btn btn-toggle-password" data-password-toggle="regPassword" aria-label="Mostrar contraseña" aria-pressed="false">
+                            <span data-toggle-text class="small font-mono">Ver</span>
+                        </button>
+                    </div>
+                    <div class="form-text text-slate-400 small">
+                        Debe tener al menos 8 caracteres, mayúscula, minúscula, número y símbolo especial.
+                    </div>
+                    <span asp-validation-for="Password" class="field-validation-error"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="ConfirmPassword" class="form-label auth-form-label"></label>
+                    <div class="input-group">
+                        <input asp-for="ConfirmPassword" id="regConfirmPassword" class="form-control auth-input" type="password" autocomplete="new-password" placeholder="Repite la contraseña" />
+                        <button type="button" class="btn btn-toggle-password" data-password-toggle="regConfirmPassword" aria-label="Mostrar confirmación de contraseña" aria-pressed="false">
+                            <span data-toggle-text class="small font-mono">Ver</span>
+                        </button>
+                    </div>
+                    <span asp-validation-for="ConfirmPassword" class="field-validation-error"></span>
+                </div>
+
+                <button type="submit" class="btn btn-amber w-100 py-2 mb-3">Registrar cuenta</button>
+
+                <p class="text-center text-slate-400 small mb-0">
+                    ¿Ya tienes una cuenta?
+                    <a asp-action="Login" class="text-amber fw-semibold text-decoration-none">Inicia sesión aquí</a>
+                </p>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

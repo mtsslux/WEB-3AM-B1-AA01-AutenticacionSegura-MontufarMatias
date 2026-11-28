@@ -1,0 +1,162 @@
+﻿@using AutoTechSeguridad.Negocio.DTOs
+@using System.Security.Claims
+@{
+    var estaAutenticado = User.Identity?.IsAuthenticated == true;
+    var esAdmin = User.IsInRole(RolesSistema.Administrador);
+    var nombreMostrar = User.FindFirstValue("NombreCompleto") ?? User.Identity?.Name ?? "Usuario";
+    var rolMostrar = esAdmin ? RolesSistema.Administrador : RolesSistema.Cliente;
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - AutoTech Pro | Seguridad Web</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/autotech-auth.css" asp-append-version="true" />
+</head>
+<body class="autotech-body">
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+    <header class="sticky-top">
+        <div class="top-bar py-1">
+            <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div class="d-flex align-items-center gap-3 small">
+                    <span>Módulo de Identidad y Control de Acceso · Caso AutoTech Pro</span>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    @if (estaAutenticado)
+                    {
+                        <span class="session-pill session-pill-active">
+                            <span class="status-dot status-dot-active" aria-hidden="true"></span>
+                            Sesión activa: @rolMostrar
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="session-pill session-pill-guest">
+                            <span class="status-dot status-dot-guest" aria-hidden="true"></span>
+                            Visitante (no autenticado)
+                        </span>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <nav class="navbar navbar-expand-lg navbar-dark autotech-navbar" aria-label="Navegación principal">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center gap-2" asp-controller="Home" asp-action="Index">
+                    <span class="brand-badge" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                            <path d="m9 12 2 2 4-4"></path>
+                        </svg>
+                    </span>
+                    <span class="brand-title">AUTOTECH <span class="text-amber">PRO</span></span>
+                </a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Alternar menú de navegación">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-1 align-items-lg-center">
+                        <li class="nav-item">
+                            <a class="nav-link text-nowrap @(currentController == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index">Inicio</a>
+                        </li>
+
+                        @if (estaAutenticado)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-nowrap @(currentController == "Perfil" ? "active" : "")" asp-controller="Perfil" asp-action="Index">Mi Perfil</a>
+                            </li>
+                            @if (esAdmin)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link nav-link-admin text-nowrap @(currentController == "Admin" ? "active" : "")" asp-controller="Admin" asp-action="Usuarios">
+                                        Panel Admin
+                                    </a>
+                                </li>
+                            }
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-nowrap @(currentController == "Cuenta" && currentAction == "OlvideContrasena" ? "active" : "")" asp-controller="Cuenta" asp-action="OlvideContrasena">Recuperar Cuenta</a>
+                            </li>
+                        }
+                    </ul>
+
+                    <div class="d-flex align-items-center gap-2 flex-wrap flex-lg-nowrap">
+                        @if (estaAutenticado)
+                        {
+                            <div class="user-chip d-flex align-items-center gap-2">
+                                <span class="user-chip-name text-truncate">@nombreMostrar</span>
+                                <span class="role-badge @(esAdmin ? "role-admin" : "role-client")">@rolMostrar</span>
+                            </div>
+                            <form asp-controller="Cuenta" asp-action="Logout" method="post" class="d-inline flex-shrink-0">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-outline-danger btn-sm text-nowrap">Cerrar Sesión</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a class="btn btn-outline-light btn-sm text-nowrap @(currentAction == "Login" ? "active" : "")" asp-controller="Cuenta" asp-action="Login">Iniciar Sesión</a>
+                            <a class="btn btn-amber btn-sm text-nowrap" asp-controller="Cuenta" asp-action="Registro">Crear Cuenta</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main id="main-content" class="flex-grow-1 py-4 py-md-5" tabindex="-1">
+        <div class="container">
+            @if (TempData["MensajeExito"] is string exito)
+            {
+                <div class="alert alert-autotech-success alert-dismissible fade show mb-4" role="status" aria-live="polite">
+                    <strong>Operación exitosa:</strong> @exito
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Cerrar notificación"></button>
+                </div>
+            }
+            @if (TempData["MensajeInfo"] is string info)
+            {
+                <div class="alert alert-autotech-info alert-dismissible fade show mb-4" role="status" aria-live="polite">
+                    <strong>Información:</strong> @info
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Cerrar notificación"></button>
+                </div>
+            }
+            @if (TempData["MensajeError"] is string err)
+            {
+                <div class="alert alert-autotech-danger alert-dismissible fade show mb-4" role="alert" aria-live="assertive">
+                    <strong>Atención:</strong> @err
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Cerrar alerta"></button>
+                </div>
+            }
+
+            @RenderBody()
+        </div>
+    </main>
+
+    <footer class="autotech-footer py-4 mt-auto">
+        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small">
+            <div>
+                <strong class="text-white">AutoTech Pro</strong> · Evolución de Seguridad Web (AA01) · Instituto Superior Tecnológico Cordillera
+            </div>
+            <div class="font-mono text-secondary">
+                ASP.NET Core MVC (.NET 10) · Identity · SQL Server · MailKit SMTP
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/autotech-auth.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

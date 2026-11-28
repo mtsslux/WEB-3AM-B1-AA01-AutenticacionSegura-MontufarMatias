@@ -1,0 +1,74 @@
+@model AutoTechSeguridad.ViewModels.Cuenta.RestablecerContrasenaViewModel
+@{
+    ViewData["Title"] = "Restablecer Contraseña";
+    var enlaceInvalido = ViewData["EnlaceInvalido"] as bool? == true;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5">
+        <div class="auth-card p-4 p-md-5">
+            <div class="mb-4">
+                <span class="eyebrow-badge mb-2">TOKEN VERIFICADO</span>
+                <h1 class="h3 fw-bold text-white mb-1">Restablecer contraseña</h1>
+                <p class="text-slate-400 small mb-0">
+                    Define una nueva contraseña segura. Al confirmar, el enlace utilizado quedará invalidado permanentemente.
+                </p>
+            </div>
+
+            @if (enlaceInvalido)
+            {
+                <div class="alert alert-autotech-danger" role="alert">
+                    El enlace de recuperación es inválido o está incompleto. Solicita un nuevo correo de recuperación.
+                </div>
+                <a asp-action="OlvideContrasena" class="btn btn-amber w-100">Solicitar nuevo enlace</a>
+            }
+            else
+            {
+                <form asp-controller="Cuenta" asp-action="RestablecerContrasena" method="post" novalidate>
+                    @Html.AntiForgeryToken()
+                    <input asp-for="Email" type="hidden" />
+                    <input asp-for="Token" type="hidden" />
+                    <div asp-validation-summary="ModelOnly" role="alert" tabindex="-1" class="auth-error-summary"></div>
+
+                    <div class="mb-3">
+                        <span class="form-label auth-form-label d-block">Cuenta a restablecer</span>
+                        <div class="p-2 px-3 rounded border border-secondary bg-dark font-mono small text-slate-300">
+                            @Model.Email
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="NuevaContrasena" class="form-label auth-form-label"></label>
+                        <div class="input-group">
+                            <input asp-for="NuevaContrasena" id="resetNewPassword" class="form-control auth-input" type="password" autocomplete="new-password" />
+                            <button type="button" class="btn btn-toggle-password" data-password-toggle="resetNewPassword" aria-label="Mostrar nueva contraseña" aria-pressed="false">
+                                <span data-toggle-text class="small font-mono">Ver</span>
+                            </button>
+                        </div>
+                        <div class="form-text text-slate-400 small">
+                            Mínimo 8 caracteres con mayúscula, minúscula, número y símbolo especial.
+                        </div>
+                        <span asp-validation-for="NuevaContrasena" class="field-validation-error"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="ConfirmarContrasena" class="form-label auth-form-label"></label>
+                        <div class="input-group">
+                            <input asp-for="ConfirmarContrasena" id="resetConfirmPassword" class="form-control auth-input" type="password" autocomplete="new-password" />
+                            <button type="button" class="btn btn-toggle-password" data-password-toggle="resetConfirmPassword" aria-label="Mostrar confirmación" aria-pressed="false">
+                                <span data-toggle-text class="small font-mono">Ver</span>
+                            </button>
+                        </div>
+                        <span asp-validation-for="ConfirmarContrasena" class="field-validation-error"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-amber w-100 py-2">Guardar nueva contraseña</button>
+                </form>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

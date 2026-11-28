@@ -1,0 +1,25 @@
+@{
+    ViewData["Title"] = "Solicitud Procesada";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="auth-card p-4 p-md-5 text-center">
+            <div class="feature-icon feature-icon-amber mx-auto mb-3" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                    <polyline points="22,6 12,13 2,6"></polyline>
+                </svg>
+            </div>
+            <h1 class="h3 fw-bold text-white mb-2">Revisa tu bandeja de entrada</h1>
+            <p class="text-slate-300 mb-4">
+                @(TempData["MensajeInfo"] ?? "Si el correo ingresado está registrado y activo, recibirás un mensaje con el enlace de recuperación.")
+            </p>
+            <p class="small text-slate-400 mb-4">
+                Si no lo ves en tu bandeja principal, revisa la carpeta de Spam o Promociones.
+                Recuerda que los enlaces generados en <code>localhost</code> solo funcionan en este equipo mientras la aplicación esté en ejecución.
+            </p>
+            <a asp-action="Login" class="btn btn-primary-tech px-4">Ir a Iniciar Sesión</a>
+        </div>
+    </div>
+</div>

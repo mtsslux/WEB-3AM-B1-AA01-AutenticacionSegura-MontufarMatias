@@ -1,0 +1,125 @@
+@model AutoTechSeguridad.ViewModels.Perfil.PerfilViewModel
+@using AutoTechSeguridad.Negocio.DTOs
+@{
+    ViewData["Title"] = "Mi Área Personal y Perfil";
+    var esAdmin = Model.Rol == RolesSistema.Administrador;
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <span class="eyebrow-badge mb-2">ÁREA PERSONAL PROTEGIDA · [AUTHORIZE]</span>
+        <h1 class="h2 fw-bold text-white mb-0">Mi Perfil y Seguridad de Cuenta</h1>
+    </div>
+    <div class="d-flex gap-2">
+        @if (esAdmin)
+        {
+            <a asp-controller="Admin" asp-action="Usuarios" class="btn btn-amber">Ir a Gestión Administrativa</a>
+        }
+    </div>
+</div>
+
+<div asp-validation-summary="All" role="alert" tabindex="-1" class="auth-error-summary"></div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <section class="panel-card p-4 mb-4">
+            <h2 class="h5 fw-bold text-white mb-3">Resumen de Identidad</h2>
+            <ul class="list-unstyled spec-list mb-0">
+                <li><span>Nombre:</span> <strong>@Model.DatosPersonales.NombreCompleto</strong></li>
+                <li><span>Correo:</span> <strong>@Model.Email</strong></li>
+                <li>
+                    <span>Rol asignado:</span>
+                    <span class="role-badge @(esAdmin ? "role-admin" : "role-client")">@Model.Rol</span>
+                </li>
+                <li>
+                    <span>Estado de cuenta:</span>
+                    <strong class="@(Model.EstaHabilitado ? "text-success" : "text-danger")">
+                        @(Model.EstaHabilitado ? "Habilitada" : "Deshabilitada")
+                    </strong>
+                </li>
+                <li><span>Registro (UTC):</span> <strong>@Model.FechaRegistroUtc.ToString("yyyy-MM-dd HH:mm")</strong></li>
+            </ul>
+        </section>
+
+        <section class="panel-card p-4">
+            <h2 class="h6 text-uppercase font-mono text-amber mb-3">Diagnóstico de Cookie y Sesión</h2>
+            <ul class="list-unstyled spec-list mb-2">
+                <li><span>Tipo de cookie:</span> <strong>@Model.TipoSesion</strong></li>
+                <li><span>Vigencia actual:</span> <strong>@Model.ExpiraEnTexto</strong></li>
+                <li><span>HttpOnly:</span> <strong>true (bloqueado a JS)</strong></li>
+                <li><span>Secure:</span> <strong>Always (HTTPS)</strong></li>
+                <li><span>SameSite:</span> <strong>Lax (Antiforgery Strict)</strong></li>
+            </ul>
+            <p class="small text-slate-400 mb-0">
+                La autenticación se conserva entre pestañas del mismo perfil de navegador y queda aislada en ventanas de incógnito.
+            </p>
+        </section>
+    </div>
+
+    <div class="col-lg-7">
+        <section class="panel-card p-4 mb-4">
+            <h2 class="h5 fw-bold text-white mb-3">Actualizar Datos Personales</h2>
+            <form asp-controller="Perfil" asp-action="ActualizarDatos" method="post" novalidate>
+                @Html.AntiForgeryToken()
+                <div class="mb-3">
+                    <label asp-for="DatosPersonales.NombreCompleto" class="form-label auth-form-label"></label>
+                    <input asp-for="DatosPersonales.NombreCompleto" class="form-control auth-input" autocomplete="name" />
+                    <span asp-validation-for="DatosPersonales.NombreCompleto" class="field-validation-error"></span>
+                </div>
+                <div class="mb-3">
+                    <span class="form-label auth-form-label d-block">Correo electrónico (solo lectura)</span>
+                    <input type="text" class="form-control auth-input" value="@Model.Email" readonly aria-readonly="true" />
+                </div>
+                <button type="submit" class="btn btn-primary-tech">Guardar nombre</button>
+            </form>
+        </section>
+
+        <section class="panel-card p-4">
+            <h2 class="h5 fw-bold text-white mb-1">Cambiar Contraseña</h2>
+            <p class="text-slate-400 small mb-3">
+                Por seguridad, debes validar tu contraseña actual antes de establecer una nueva.
+            </p>
+            <form asp-controller="Perfil" asp-action="CambiarContrasena" method="post" novalidate>
+                @Html.AntiForgeryToken()
+                <div class="mb-3">
+                    <label asp-for="CambioContrasena.ContrasenaActual" class="form-label auth-form-label"></label>
+                    <div class="input-group">
+                        <input asp-for="CambioContrasena.ContrasenaActual" id="currentPwd" class="form-control auth-input" type="password" autocomplete="current-password" />
+                        <button type="button" class="btn btn-toggle-password" data-password-toggle="currentPwd" aria-label="Mostrar contraseña actual" aria-pressed="false">
+                            <span data-toggle-text class="small font-mono">Ver</span>
+                        </button>
+                    </div>
+                    <span asp-validation-for="CambioContrasena.ContrasenaActual" class="field-validation-error"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="CambioContrasena.NuevaContrasena" class="form-label auth-form-label"></label>
+                    <div class="input-group">
+                        <input asp-for="CambioContrasena.NuevaContrasena" id="newPwd" class="form-control auth-input" type="password" autocomplete="new-password" />
+                        <button type="button" class="btn btn-toggle-password" data-password-toggle="newPwd" aria-label="Mostrar nueva contraseña" aria-pressed="false">
+                            <span data-toggle-text class="small font-mono">Ver</span>
+                        </button>
+                    </div>
+                    <span asp-validation-for="CambioContrasena.NuevaContrasena" class="field-validation-error"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="CambioContrasena.ConfirmarContrasena" class="form-label auth-form-label"></label>
+                    <div class="input-group">
+                        <input asp-for="CambioContrasena.ConfirmarContrasena" id="confirmNewPwd" class="form-control auth-input" type="password" autocomplete="new-password" />
+                        <button type="button" class="btn btn-toggle-password" data-password-toggle="confirmNewPwd" aria-label="Mostrar confirmación" aria-pressed="false">
+                            <span data-toggle-text class="small font-mono">Ver</span>
+                        </button>
+                    </div>
+                    <span asp-validation-for="CambioContrasena.ConfirmarContrasena" class="field-validation-error"></span>
+                </div>
+
+                <button type="submit" class="btn btn-amber">Actualizar contraseña</button>
+            </form>
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

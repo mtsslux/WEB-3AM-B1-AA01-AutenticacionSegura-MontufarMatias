@@ -1,0 +1,156 @@
+@model AutoTechSeguridad.ViewModels.Admin.GestionUsuariosViewModel
+@using AutoTechSeguridad.Negocio.DTOs
+@{
+    ViewData["Title"] = "Administración de Usuarios y Roles";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <span class="eyebrow-badge mb-2">PANEL ADMINISTRATIVO · [AUTHORIZE(ROLES = "ADMINISTRADOR")]</span>
+        <h1 class="h2 fw-bold text-white mb-0">Gestión de Usuarios, Roles y Estados</h1>
+    </div>
+    <a asp-controller="Perfil" asp-action="Index" class="btn btn-outline-light">Volver a Mi Perfil</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="kpi-tile">
+            <div class="kpi-value">@Model.TotalUsuarios</div>
+            <div class="kpi-label">Usuarios registrados</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="kpi-tile">
+            <div class="kpi-value text-success">@Model.TotalHabilitados</div>
+            <div class="kpi-label">Cuentas habilitadas</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="kpi-tile">
+            <div class="kpi-value text-amber">@Model.TotalAdministradoresActivos</div>
+            <div class="kpi-label">Administradores activos</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="kpi-tile">
+            <div class="kpi-value text-danger">@Model.TotalBloqueadosTemporalmente</div>
+            <div class="kpi-label">Bloqueos temporales</div>
+        </div>
+    </div>
+</div>
+
+<section class="panel-card p-4 mb-4">
+    <form asp-controller="Admin" asp-action="Usuarios" method="get" class="row g-3 align-items-end">
+        <div class="col-md-5">
+            <label for="busqueda" class="form-label auth-form-label">Buscar por nombre o correo</label>
+            <input id="busqueda" name="busqueda" value="@Model.Busqueda" class="form-control auth-input" placeholder="Ej. cliente@autotech.test" />
+        </div>
+        <div class="col-md-3">
+            <label for="rolFiltro" class="form-label auth-form-label">Rol</label>
+            <select id="rolFiltro" name="rolFiltro" class="form-select auth-input">
+                <option value="">Todos los roles</option>
+                <option value="@RolesSistema.Administrador" selected="@(Model.RolFiltro == RolesSistema.Administrador)">Administrador</option>
+                <option value="@RolesSistema.Cliente" selected="@(Model.RolFiltro == RolesSistema.Cliente)">Cliente</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label for="estadoFiltro" class="form-label auth-form-label">Estado</label>
+            <select id="estadoFiltro" name="estadoFiltro" class="form-select auth-input">
+                <option value="">Todos</option>
+                <option value="habilitado" selected="@(Model.EstadoFiltro == "habilitado")">Habilitados</option>
+                <option value="deshabilitado" selected="@(Model.EstadoFiltro == "deshabilitado")">Deshabilitados</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-primary-tech w-100">Filtrar</button>
+        </div>
+    </form>
+</section>
+
+<section class="panel-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table autotech-table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Usuario</th>
+                    <th>Rol Actual</th>
+                    <th>Estado / Seguridad</th>
+                    <th>Cambiar Rol</th>
+                    <th>Habilitar / Deshabilitar</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Usuarios.Count == 0)
+                {
+                    <tr>
+                        <td colspan="5" class="text-center py-4 text-slate-400">No se encontraron usuarios con los criterios aplicados.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var usuario in Model.Usuarios)
+                    {
+                        var esAdmin = usuario.Rol == RolesSistema.Administrador;
+                        var esPropioUsuario = usuario.UsuarioId == Model.AdministradorActualId;
+                        <tr>
+                            <td>
+                                <div class="fw-semibold text-white">
+                                    @usuario.NombreCompleto
+                                    @if (esPropioUsuario)
+                                    {
+                                        <span class="badge bg-secondary ms-1">Tú</span>
+                                    }
+                                </div>
+                                <div class="small font-mono text-slate-400">@usuario.Email</div>
+                            </td>
+                            <td>
+                                <span class="role-badge @(esAdmin ? "role-admin" : "role-client")">@usuario.Rol</span>
+                            </td>
+                            <td>
+                                @if (usuario.EstaHabilitado)
+                                {
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle">Habilitada</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Deshabilitada</span>
+                                }
+
+                                @if (usuario.EstaBloqueadoTemporalmente)
+                                {
+                                    <span class="badge bg-warning text-dark ms-1">Bloqueo temporal</span>
+                                }
+                            </td>
+                            <td>
+                                <form asp-controller="Admin" asp-action="CambiarRol" method="post" class="d-flex gap-2 align-items-center">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="UsuarioId" value="@usuario.UsuarioId" />
+                                    <select name="NuevoRol" class="form-select form-select-sm auth-input" style="min-height:36px;min-width:140px;" aria-label="Seleccionar rol para @usuario.Email">
+                                        <option value="@RolesSistema.Cliente" selected="@(!esAdmin)">Cliente</option>
+                                        <option value="@RolesSistema.Administrador" selected="@(esAdmin)">Administrador</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-outline-light btn-sm">Aplicar</button>
+                                </form>
+                            </td>
+                            <td>
+                                <form asp-controller="Admin" asp-action="CambiarEstado" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="UsuarioId" value="@usuario.UsuarioId" />
+                                    <input type="hidden" name="Habilitar" value="@((!usuario.EstaHabilitado).ToString().ToLowerInvariant())" />
+                                    @if (usuario.EstaHabilitado)
+                                    {
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Deshabilitar</button>
+                                    }
+                                    else
+                                    {
+                                        <button type="submit" class="btn btn-outline-success btn-sm">Habilitar</button>
+                                    }
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

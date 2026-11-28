@@ -1,0 +1,26 @@
+# .NET / Visual Studio / Rider
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+.vscode/
+.idea/
+
+# Secretos y configuración local sensible (NUNCA subir a GitHub)
+secrets.json
+appsettings.Secrets.json
+*.pfx
+*.key
+.env
+.env.*
+
+# Logs, dumps y temporales
+*.log
+TestResults/
+coverage/
+*.db
+*.sqlite
+_temp*/

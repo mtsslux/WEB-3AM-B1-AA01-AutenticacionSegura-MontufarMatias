@@ -1,0 +1,21 @@
+@{
+    ViewData["Title"] = "Contraseña Restablecida";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="auth-card p-4 p-md-5 text-center">
+            <div class="feature-icon feature-icon-emerald mx-auto mb-3" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+            </div>
+            <h1 class="h3 fw-bold text-white mb-2">Contraseña actualizada</h1>
+            <p class="text-slate-300 mb-4">
+                @(TempData["MensajeExito"] ?? "Tu contraseña ha sido restablecida y el token de recuperación fue invalidado correctamente.")
+            </p>
+            <a asp-action="Login" class="btn btn-primary-tech px-4">Iniciar sesión con la nueva contraseña</a>
+        </div>
+    </div>
+</div>

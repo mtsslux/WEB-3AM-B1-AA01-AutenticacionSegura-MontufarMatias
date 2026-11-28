@@ -1,0 +1,35 @@
+@{
+    ViewData["Title"] = "Acceso Denegado";
+    var returnUrl = ViewData["ReturnUrl"] as string;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="auth-card p-4 p-md-5 text-center border-danger">
+            <div class="mb-3">
+                <span class="badge bg-danger font-mono px-3 py-2">HTTP 403 · ACCESO DENEGADO</span>
+            </div>
+            <h1 class="h3 fw-bold text-white mb-2">No tienes permisos para acceder a este recurso</h1>
+            <p class="text-slate-300 mb-3">
+                La ruta solicitada está protegida en el servidor mediante autorización por roles (<code>[Authorize(Roles = "Administrador")]</code>).
+            </p>
+            @if (!string.IsNullOrWhiteSpace(returnUrl))
+            {
+                <p class="small font-mono text-slate-400 mb-4">
+                    Recurso bloqueado: <code>@returnUrl</code>
+                </p>
+            }
+            <div class="d-flex justify-content-center gap-3 flex-wrap">
+                <a asp-controller="Home" asp-action="Index" class="btn btn-outline-light">Volver al Inicio</a>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-controller="Perfil" asp-action="Index" class="btn btn-primary-tech">Ir a Mi Área Personal</a>
+                }
+                else
+                {
+                    <a asp-controller="Cuenta" asp-action="Login" class="btn btn-primary-tech">Iniciar Sesión</a>
+                }
+            </div>
+        </div>
+    </div>
+</div>

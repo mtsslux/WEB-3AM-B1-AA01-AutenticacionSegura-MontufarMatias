@@ -1,0 +1,101 @@
+﻿@using AutoTechSeguridad.Negocio.DTOs
+@{
+    ViewData["Title"] = "Inicio";
+    var estaAutenticado = User.Identity?.IsAuthenticated == true;
+    var esAdmin = User.IsInRole(RolesSistema.Administrador);
+}
+
+<section class="hero-card p-4 p-lg-5 mb-4">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+            <span class="eyebrow-badge mb-3">TALLER AUTOMOTRIZ · MÓDULO DE IDENTIDAD Y SEGURIDAD</span>
+            <h1 class="display-6 fw-bold text-white mb-3">
+                Acceso seguro por roles para el portal <span class="text-amber">AutoTech Pro</span>
+            </h1>
+            <p class="lead text-slate-300 mb-4">
+                Implementación profesional con arquitectura de tres capas (Presentación MVC, Negocio y Datos en SQL Server),
+                hash PBKDF2 mediante ASP.NET Core Identity, cookies seguras HttpOnly/Secure/SameSite, bloqueo temporal ante fuerza bruta
+                y recuperación real de cuenta por SMTP.
+            </p>
+            <div class="d-flex flex-wrap gap-3">
+                @if (!estaAutenticado)
+                {
+                    <a asp-controller="Cuenta" asp-action="Login" class="btn btn-primary-tech btn-lg px-4">Iniciar Sesión</a>
+                    <a asp-controller="Cuenta" asp-action="Registro" class="btn btn-amber btn-lg px-4">Registrarme como Cliente</a>
+                    <a asp-controller="Cuenta" asp-action="OlvideContrasena" class="btn btn-outline-light btn-lg px-4">Recuperar Contraseña</a>
+                }
+                else
+                {
+                    <a asp-controller="Perfil" asp-action="Index" class="btn btn-primary-tech btn-lg px-4">Ir a Mi Área Personal</a>
+                    @if (esAdmin)
+                    {
+                        <a asp-controller="Admin" asp-action="Usuarios" class="btn btn-amber btn-lg px-4">Panel de Administración</a>
+                    }
+                }
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="security-spec-box p-4">
+                <h2 class="h6 text-uppercase font-mono text-amber mb-3">Controles Activos en Servidor</h2>
+                <ul class="list-unstyled mb-0 spec-list">
+                    <li><span>Hash de claves:</span> <strong>PBKDF2 (Identity V3)</strong></li>
+                    <li><span>Persistencia:</span> <strong>SQL Server + EF Core</strong></li>
+                    <li><span>Autorización:</span> <strong>[Authorize] + Roles</strong></li>
+                    <li><span>Cookies:</span> <strong>HttpOnly · Secure · Lax</strong></li>
+                    <li><span>Bloqueo:</span> <strong>5 intentos / 5 min</strong></li>
+                    <li><span>Recuperación:</span> <strong>MailKit SMTP Real</strong></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section aria-label="Capacidades del módulo" class="row g-4">
+    <div class="col-md-4">
+        <article class="feature-card p-4 h-100">
+            <div class="feature-icon mb-3" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+            </div>
+            <h2 class="h5 text-white mb-2">Autenticación y Cookies Seguras</h2>
+            <p class="text-slate-400 small mb-0">
+                Soporte diferenciado para cookie de sesión (al cerrar navegador) y cookie persistente «Recordarme» (7 días),
+                con protección CSRF mediante tokens Antiforgery y mensajes genéricos contra enumeración de usuarios.
+            </p>
+        </article>
+    </div>
+    <div class="col-md-4">
+        <article class="feature-card p-4 h-100">
+            <div class="feature-icon feature-icon-amber mb-3" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                    <polyline points="22,6 12,13 2,6"></polyline>
+                </svg>
+            </div>
+            <h2 class="h5 text-white mb-2">Recuperación Real por Correo</h2>
+            <p class="text-slate-400 small mb-0">
+                Emisión de tokens criptográficos con vencimiento de 30 minutos e invalidación inmediata tras su primer uso,
+                enviados a un buzón real vía SMTP seguro con credenciales aisladas en User Secrets.
+            </p>
+        </article>
+    </div>
+    <div class="col-md-4">
+        <article class="feature-card p-4 h-100">
+            <div class="feature-icon feature-icon-emerald mb-3" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+            </div>
+            <h2 class="h5 text-white mb-2">Control de Roles (RBAC)</h2>
+            <p class="text-slate-400 small mb-0">
+                Separación estricta en servidor entre <strong>Cliente</strong> y <strong>Administrador</strong>.
+                Incluye protección contra auto-elevación de privilegios y resguardo del último Administrador activo.
+            </p>
+        </article>
+    </div>
+</section>

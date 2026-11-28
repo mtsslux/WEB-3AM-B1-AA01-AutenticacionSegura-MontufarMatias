@@ -1,0 +1,82 @@
+@model AutoTechSeguridad.ViewModels.Cuenta.LoginViewModel
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Env
+@{
+    ViewData["Title"] = "Iniciar Sesión";
+    var returnUrl = ViewData["ReturnUrl"] as string;
+    var rememberDays = ViewData["RememberMeDays"] ?? 7;
+    var sessionMinutes = ViewData["SessionMinutes"] ?? 30;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5">
+        <div class="auth-card p-4 p-md-5">
+            <div class="mb-4">
+                <span class="eyebrow-badge mb-2">AUTENTICACIÓN SEGURA</span>
+                <h1 class="h3 fw-bold text-white mb-1">Iniciar sesión en AutoTech Pro</h1>
+                <p class="text-slate-400 small mb-0">
+                    Ingresa tus credenciales para acceder a tu área personal o al panel administrativo.
+                </p>
+            </div>
+
+            <form asp-controller="Cuenta" asp-action="Login" asp-route-returnUrl="@returnUrl" method="post" novalidate>
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" role="alert" tabindex="-1" class="auth-error-summary"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label auth-form-label"></label>
+                    <input asp-for="Email" class="form-control auth-input" type="email" autocomplete="email" placeholder="nombre@correo.com" />
+                    <span asp-validation-for="Email" class="field-validation-error"></span>
+                </div>
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <label asp-for="Password" class="form-label auth-form-label"></label>
+                        <a asp-action="OlvideContrasena" class="small text-amber text-decoration-none">¿Olvidaste tu contraseña?</a>
+                    </div>
+                    <div class="input-group">
+                        <input asp-for="Password" id="loginPassword" class="form-control auth-input" type="password" autocomplete="current-password" placeholder="Ingresa tu contraseña" />
+                        <button type="button" class="btn btn-toggle-password" data-password-toggle="loginPassword" aria-label="Mostrar contraseña" aria-pressed="false">
+                            <span data-toggle-text class="small font-mono">Ver</span>
+                        </button>
+                    </div>
+                    <span asp-validation-for="Password" class="field-validation-error"></span>
+                </div>
+
+                <div class="mb-4">
+                    <div class="form-check">
+                        <input asp-for="Recordarme" class="form-check-input" />
+                        <label asp-for="Recordarme" class="form-check-label text-slate-300 small"></label>
+                    </div>
+                    <div class="form-text text-slate-400 small">
+                        Sin marcar: cookie de sesión (expira al cerrar el navegador / @sessionMinutes min).
+                        Marcado: cookie persistente válida por @rememberDays días.
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary-tech w-100 py-2 mb-3">Entrar al sistema</button>
+
+                <p class="text-center text-slate-400 small mb-0">
+                    ¿Aún no tienes cuenta?
+                    <a asp-action="Registro" class="text-amber fw-semibold text-decoration-none">Regístrate como Cliente</a>
+                </p>
+            </form>
+
+            @if (Env.IsDevelopment())
+            {
+                <hr class="border-secondary my-4" />
+                <div class="small text-slate-400">
+                    <div class="fw-semibold text-white mb-1 font-mono">Cuentas ficticias de prueba (Entorno Desarrollo):</div>
+                    <ul class="mb-0 ps-3 font-mono" style="font-size: 0.78rem;">
+                        <li>Admin: <code>admin@autotech.test</code> / <code>AutoTech#Admin2026</code></li>
+                        <li>Cliente: <code>cliente@autotech.test</code> / <code>AutoTech#Cliente2026</code></li>
+                        <li>Inactivo: <code>inactivo@autotech.test</code> / <code>AutoTech#Inactivo2026</code></li>
+                    </ul>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
